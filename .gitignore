@@ -1,0 +1,23 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database
+*.db
+
+# Uploaded documents
+uploads/*
+!uploads/.gitkeep
+
+# Extracted files
+extracted_files/*
+!extracted_files/.gitkeep
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/

@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartDoc - Upload</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>SmartDoc</h1>
+
+    <p>Upload your document to extract text using OCR.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="{{ url_for('upload_file') }}"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <input type="file"
+               name="document"
+               accept=".pdf,.jpg,.jpeg,.png"
+               required>
+
+        <button type="submit">Upload Document</button>
+
+    </form>
+
+    <a href="{{ url_for('history') }}">View Document History</a>
+
+</div>
+
+</body>
+</html>

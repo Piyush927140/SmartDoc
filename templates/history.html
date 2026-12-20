@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartDoc - History</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Document History</h1>
+
+    {% if documents %}
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Filename</th>
+                <th>Upload Date</th>
+                <th>Action</th>
+            </tr>
+
+            {% for doc in documents %}
+            <tr>
+                <td>{{ doc['id'] }}</td>
+                <td>{{ doc['filename'] }}</td>
+                <td>{{ doc['upload_date'] }}</td>
+                <td>
+                    <a href="{{ url_for('result', doc_id=doc['id']) }}">
+                        View
+                    </a>
+
+                    |
+
+                    <a href="{{ url_for('download', doc_id=doc['id']) }}">
+                        Download
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+    {% else %}
+
+        <p>No documents uploaded yet.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('home') }}">Back to Home</a>
+
+</div>
+
+</body>
+</html>

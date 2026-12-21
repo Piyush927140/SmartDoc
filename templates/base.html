@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}SmartDoc{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
     <script>
         (function () {
             try {
@@ -20,68 +23,46 @@
 </head>
 <body>
 
-<header class="navbar">
-    <div class="nav-inner">
-        <a class="brand" href="{{ url_for('home') }}">
-            <span class="brand-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                    <line x1="8" y1="13" x2="16" y2="13"/>
-                    <line x1="8" y1="17" x2="13" y2="17"/>
-                </svg>
-            </span>
-            <span class="brand-text">SmartDoc</span>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="wordmark" href="{{ url_for('home') }}">
+            <svg class="wordmark-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3h7.8L19 7.7V19.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5z"/>
+                <path d="M14 3v5h5"/>
+                <path d="M8.5 12h7"/>
+                <path d="M8.5 15.5h5"/>
+            </svg>
+            <span class="wordmark-text">SmartDoc</span>
         </a>
 
-        <nav class="nav-links" aria-label="Primary">
+        <nav class="site-nav" aria-label="Main navigation">
             <a href="{{ url_for('home') }}"
-               class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="17 8 12 3 7 8"/>
-                    <line x1="12" y1="3" x2="12" y2="15"/>
-                </svg>
-                <span>Upload</span>
-            </a>
+               class="nav-item {% if request.endpoint == 'home' %}is-active{% endif %}">Upload</a>
             <a href="{{ url_for('history') }}"
-               class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
-                </svg>
-                <span>History</span>
-            </a>
-            <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
-                <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+               class="nav-item {% if request.endpoint == 'history' %}is-active{% endif %}">History</a>
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch color theme" title="Switch theme">
+                <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                 </svg>
-                <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="5"/>
-                    <line x1="12" y1="1" x2="12" y2="3"/>
-                    <line x1="12" y1="21" x2="12" y2="23"/>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                    <line x1="1" y1="12" x2="3" y2="12"/>
-                    <line x1="21" y1="12" x2="23" y2="12"/>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
                 </svg>
             </button>
         </nav>
     </div>
 </header>
 
-<main class="main">
+<main class="page">
     {% with messages = get_flashed_messages() %}
         {% if messages %}
-            <div class="alerts" role="alert">
+            <div class="flash-stack" role="alert">
                 {% for message in messages %}
-                    <div class="alert alert-error">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    <div class="flash-note">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9.5"/>
+                            <path d="M12 7.5v5"/>
+                            <path d="M12 16h.01"/>
                         </svg>
                         <span>{{ message }}</span>
                     </div>
@@ -93,8 +74,14 @@
     {% block content %}{% endblock %}
 </main>
 
-<footer class="footer">
-    <span>SmartDoc &middot; Powered by PyMuPDF &amp; Tesseract OCR</span>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p>SmartDoc &mdash; local PDF &amp; image text extraction with PyMuPDF and Tesseract.</p>
+        <div class="footer-links">
+            <a href="{{ url_for('home') }}">Upload</a>
+            <a href="{{ url_for('history') }}">History</a>
+        </div>
+    </div>
 </footer>
 
 <script src="{{ url_for('static', filename='app.js') }}" defer></script>

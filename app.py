@@ -1,4 +1,5 @@
 
+from datetime import datetime
 import io
 import os
 import secrets
@@ -35,9 +36,25 @@ def allowed_file(filename):
         and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
     )
 
+@app.template_filter("human_date")
+def human_date(value):
+    if not value:
+        return ""
+    try:
+        dt = datetime.strptime(str(value), "%Y-%m-%d %H:%M:%S")
+        return dt.strftime("%b %d, %Y")
+    except ValueError:
+        return str(value)
+
+
 @app.route("/")
 def home():
-    return render_template("index.html")
+    documents = get_all_documents()
+    return render_template(
+        "index.html",
+        recent_docs=documents[:3],
+        total_docs=len(documents),
+    )
 
 
 @app.route("/upload", methods=["POST"])

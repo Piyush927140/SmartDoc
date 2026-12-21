@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}SmartDoc &mdash; {{ document['filename'] }}{% endblock %}
+{% block title %}{{ document['filename'] }} &mdash; SmartDoc{% endblock %}
 
 {% block content %}
 {% set ext = document['filename'].rsplit('.', 1)[-1].lower() if '.' in document['filename'] else 'file' %}
@@ -9,61 +9,75 @@
 {% set line_count = text.splitlines() | length %}
 {% set char_count = text | length %}
 
-<section class="card">
-    <div class="page-header">
-        <div>
-            <h1>Extraction Result</h1>
-            <div class="meta-row">
-                <span class="badge {% if ext == 'pdf' %}badge-pdf{% else %}badge-img{% endif %}">{{ ext }}</span>
-                <span class="meta-filename">{{ document['filename'] }}</span>
-                <span>&middot;</span>
-                <span>{{ document['upload_date'] }}</span>
-            </div>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('history') }}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"/>
+            <path d="m11 18-6-6 6-6"/>
+        </svg>
+        <span>History</span>
+    </a>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-current">#{{ document['id'] }}</span>
+</nav>
+
+<header class="result-header">
+    <div class="result-title-block">
+        <h1 class="doc-heading">{{ document['filename'] }}</h1>
+        <p class="doc-meta">
+            <span class="file-tag {% if ext == 'pdf' %}is-pdf{% else %}is-img{% endif %}">{{ ext }}</span>
+            <span class="tabular">{{ "{:,}".format(word_count) }} words</span>
+            <span class="dot">&middot;</span>
+            <span class="tabular">{{ "{:,}".format(char_count) }} characters</span>
+            <span class="dot">&middot;</span>
+            <span class="tabular">{{ "{:,}".format(line_count) }} lines</span>
+            <span class="dot">&middot;</span>
+            <time class="js-date" datetime="{{ document['upload_date'] }}" title="{{ document['upload_date'] }} UTC">{{ document['upload_date'] | human_date }}</time>
+        </p>
+    </div>
+
+    <div class="result-actions">
+        <button type="button" class="btn btn-secondary" id="copyTextBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="12" height="12" rx="2"/>
+                <path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h9.5A1.5 1.5 0 0 1 15 4v1"/>
+            </svg>
+            <span>Copy text</span>
+        </button>
+        <a class="btn btn-primary" href="{{ url_for('download', doc_id=document['id']) }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4v12"/>
+                <path d="m7.5 11.5 4.5 4.5 4.5-4.5"/>
+                <path d="M4 19h16"/>
+            </svg>
+            <span>Download .txt</span>
+        </a>
+    </div>
+</header>
+
+<section class="sheet transcript-sheet" aria-label="Extracted text">
+    <div class="transcript-bar">
+        <div class="find-group">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5"/>
+                <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input type="search" id="findInText" class="find-input" placeholder="Find in document…" aria-label="Find in extracted text">
+            <span class="find-count tabular" id="findCount" aria-live="polite"></span>
         </div>
 
-        <div class="toolbar">
-            <button type="button" class="btn btn-secondary btn-sm" id="copyTextBtn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                </svg>
-                <span>Copy Text</span>
-            </button>
-            <a class="btn btn-primary btn-sm" href="{{ url_for('download', doc_id=document['id']) }}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="7 10 12 15 17 10"/>
-                    <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-                <span>Download .txt</span>
-            </a>
-            <a class="btn btn-ghost btn-sm" href="{{ url_for('home') }}">
-                <span>New Upload</span>
-            </a>
+        <div class="segmented" role="group" aria-label="Text font">
+            <button type="button" class="seg-btn is-active" data-font="mono">Mono</button>
+            <button type="button" class="seg-btn" data-font="serif">Serif</button>
         </div>
     </div>
 
-    <div class="stats-strip">
-        <div class="stat">
-            <div class="stat-value">{{ "{:,}".format(word_count) }}</div>
-            <div class="stat-label">Words</div>
-        </div>
-        <div class="stat">
-            <div class="stat-value">{{ "{:,}".format(char_count) }}</div>
-            <div class="stat-label">Characters</div>
-        </div>
-        <div class="stat">
-            <div class="stat-value">{{ "{:,}".format(line_count) }}</div>
-            <div class="stat-label">Lines</div>
-        </div>
-    </div>
-
-    <div class="result-box">
-        <div class="result-box-header">
-            <span>Extracted Text</span>
-            <span>Document #{{ document['id'] }}</span>
-        </div>
-        <pre class="result-pre" id="extractedText">{{ text }}</pre>
+    <div class="transcript-body">
+        <pre class="transcript-text font-mono" id="extractedText">{{ text }}</pre>
     </div>
 </section>
+
+<div class="below-sheet">
+    <a href="{{ url_for('home') }}" class="text-link">Extract another document &rarr;</a>
+</div>
 {% endblock %}

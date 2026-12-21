@@ -1,17 +1,23 @@
 
+import io
+import os
+import secrets
+import uuid
+
 from flask import Flask, render_template, request, redirect, url_for, send_file, flash
 from werkzeug.utils import secure_filename
-from database import create_table, save_document, get_document, get_all_documents
 
-import os
-import io
+from database import create_table, save_document, get_document, get_all_documents
+from ocr import extract_text
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
 
-app.secret_key = "smartdoc-secret-key"
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 # Upload configuration
-UPLOAD_FOLDER = "uploads"
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
 ALLOWED_EXTENSIONS = {"pdf", "jpg", "jpeg", "png"}
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
@@ -58,13 +64,11 @@ def upload_file():
         flash("Invalid filename.")
         return redirect(url_for("home"))
 
-    filepath = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+    temp_filename = f"{uuid.uuid4().hex}_{filename}"
+    filepath = os.path.join(app.config["UPLOAD_FOLDER"], temp_filename)
 
     try:
         file.save(filepath)
-
-        # OCR module will be connected here.
-        from ocr import extract_text
 
         extracted_text = extract_text(filepath)
 
@@ -79,7 +83,12 @@ def upload_file():
             doc_id=document_id
         ))
 
-    except Exception as e:
+    except RuntimeError as e:
+        app.logger.exception("OCR processing failed")
+        flash(str(e))
+        return redirect(url_for("home"))
+
+    except Exception:
         app.logger.exception("Document processing failed")
         flash("Unable to process the document. Please try another file.")
         return redirect(url_for("home"))
@@ -145,4 +154,7 @@ def file_too_large(error):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    host = os.environ.get("FLASK_HOST", "127.0.0.1")
+    port = int(os.environ.get("FLASK_PORT", "5000"))
+    app.run(debug=debug, host=host, port=port)

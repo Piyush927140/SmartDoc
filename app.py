@@ -35,7 +35,6 @@ def allowed_file(filename):
         and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
     )
 
-
 @app.route("/")
 def home():
     return render_template("index.html")

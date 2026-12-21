@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}SmartDoc &mdash; History{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="page-header">
+        <div>
+            <h1>Document History</h1>
+            <div class="meta-row">
+                <span><strong id="visibleCount">{{ documents | length }}</strong> document{% if (documents | length) != 1 %}s{% endif %} saved locally</span>
+            </div>
+        </div>
+        <div class="toolbar">
+            <a class="btn btn-primary btn-sm" href="{{ url_for('home') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>Upload Document</span>
+            </a>
+        </div>
+    </div>
+
+    {% if documents %}
+        <div class="history-controls">
+            <div class="search-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="search" id="historySearch" class="search-input" placeholder="Filter by filename…" aria-label="Filter documents by filename">
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Document</th>
+                        <th>Uploaded</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in documents %}
+                    {% set ext = doc['filename'].rsplit('.', 1)[-1].lower() if '.' in doc['filename'] else 'file' %}
+                    <tr data-filename="{{ doc['filename'] }}">
+                        <td class="doc-id">#{{ doc['id'] }}</td>
+                        <td>
+                            <div class="doc-cell">
+                                <span class="badge {% if ext == 'pdf' %}badge-pdf{% else %}badge-img{% endif %}">{{ ext }}</span>
+                                <a class="doc-name" href="{{ url_for('result', doc_id=doc['id']) }}">{{ doc['filename'] }}</a>
+                            </div>
+                        </td>
+                        <td class="doc-date">{{ doc['upload_date'] }}</td>
+                        <td>
+                            <div class="actions-cell">
+                                <a class="btn btn-secondary btn-sm" href="{{ url_for('result', doc_id=doc['id']) }}">View</a>
+                                <a class="btn btn-ghost btn-sm" href="{{ url_for('download', doc_id=doc['id']) }}" title="Download .txt">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="7 10 12 15 17 10"/>
+                                        <line x1="12" y1="15" x2="12" y2="3"/>
+                                    </svg>
+                                    <span>.txt</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr id="noMatchesRow" style="display: none;">
+                        <td colspan="4" style="text-align: center; color: var(--text-faint); padding: 28px;">
+                            No documents match your filter.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+            </div>
+            <h2>No documents yet</h2>
+            <p>Upload a PDF or image to extract text and start building your history.</p>
+            <a class="btn btn-primary" href="{{ url_for('home') }}">Upload your first document</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

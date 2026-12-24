@@ -1,4 +1,6 @@
-# SmartDoc
+# SmartDoc 
+
+Deployed: https://smartdoc-3mai.onrender.com
 
 A Flask web app that extracts text from uploaded PDF, JPG, JPEG, and PNG documents using PyMuPDF and Tesseract OCR, stores extracted results in SQLite, and lets you view or download them.
 

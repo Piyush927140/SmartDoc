@@ -47,6 +47,11 @@ def human_date(value):
         return str(value)
 
 
+@app.route("/health")
+def health():
+    return {"status": "ok"}, 200
+
+
 @app.route("/")
 def home():
     documents = get_all_documents()

@@ -2,6 +2,6 @@ Flask
 pytesseract
 Pillow
 PyMuPDF
-
+gunicorn
 
 # Install using: pip install -r requirements.txt

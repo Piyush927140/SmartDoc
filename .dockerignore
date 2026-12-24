@@ -1,0 +1,24 @@
+# Git & IDE
+.git/
+.gitignore
+.vscode/
+
+# Virtual environments & caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Windows-only bundled Tesseract (Linux tesseract-ocr is installed in the image)
+tesseract/
+
+# Local runtime data & secrets
+*.db
+uploads/*
+!uploads/.gitkeep
+extracted_files/*
+!extracted_files/.gitkeep
+.env
+
+# Docs
+README.md
